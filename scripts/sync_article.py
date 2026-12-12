@@ -58,6 +58,7 @@ def md_to_html(markdown: str, asset_prefix: str = '') -> str:
     in_raw_html = False
     raw_html_div_depth = 0
     raw_html_lines: list[str] = []
+    skip_definition_paragraph = False
 
     def flush_paragraph():
         nonlocal paragraph
@@ -168,6 +169,17 @@ def md_to_html(markdown: str, asset_prefix: str = '') -> str:
             flush_paragraph()
             flush_list()
             flush_blockquote()
+            continue
+
+        if line.strip() == '### My definition':
+            flush_paragraph()
+            flush_list()
+            flush_blockquote()
+            skip_definition_paragraph = True
+            continue
+
+        if skip_definition_paragraph:
+            skip_definition_paragraph = False
             continue
 
         image_match = re.fullmatch(r'!\[([^\]]*)\]\((?:<([^>]+)>|([^\)]+))\)', line.strip())
