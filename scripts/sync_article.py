@@ -7,10 +7,18 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MD_PATH = ROOT / 'content' / 'part-2-what-happens-to-our-data.md'
-HTML_PATH = ROOT / 'part-2-what-happens-to-our-data.html'
 START_MARK = '<!-- ARTICLE_BODY_START -->'
 END_MARK = '<!-- ARTICLE_BODY_END -->'
+QUALITY_INTERACTIVE = '''<div class="quality-interactive" aria-labelledby="quality-interactive-title">
+<h3 id="quality-interactive-title">Your quality requirements</h3>
+<label for="quality-input">What do you want from your apple tree?</label>
+<textarea id="quality-input" rows="4" placeholder="For example: enough sweet apples for a pot of jam"></textarea>
+<button type="button" id="quality-reveal">Reveal my definition</button>
+<div id="quality-definition" class="quality-definition" hidden>
+<h3>My definition</h3>
+<p>I want to get between 7 and 10 apples, equivalent to approximately 1 kg of peeled and chopped apples. They should be sweet enough for me to make my jam using no more than 250 g of added sugar per 1 kg of peeled apples.</p>
+</div>
+</div>'''
 
 
 def inline_md_to_html(text: str) -> str:
@@ -35,12 +43,10 @@ def is_table_separator(cells: list[str]) -> bool:
     return bool(cells) and all(re.fullmatch(r':?-{3,}:?', cell) for cell in cells)
 
 
-def md_to_html(markdown: str) -> str:
+def md_to_html(markdown: str, asset_prefix: str = '') -> str:
     lines = markdown.splitlines()
     if lines and lines[0].startswith('# '):
-        title_line = lines[0][2:].strip()
-        if title_line == 'What Happens to Our Data When We Use AI?':
-            lines = lines[1:]
+        lines = lines[1:]
     html_blocks: list[str] = []
     paragraph: list[str] = []
     list_items: list[str] = []
@@ -164,6 +170,31 @@ def md_to_html(markdown: str) -> str:
             flush_blockquote()
             continue
 
+        image_match = re.fullmatch(r'!\[([^\]]*)\]\((?:<([^>]+)>|([^\)]+))\)', line.strip())
+        if image_match:
+            flush_paragraph()
+            flush_list()
+            flush_blockquote()
+            image_alt = html_lib.escape(image_match.group(1))
+            image_src = image_match.group(2) or image_match.group(3)
+            if asset_prefix and image_src.startswith('./'):
+                image_src = asset_prefix.rstrip('/') + '/' + image_src[2:]
+            image_src = html_lib.escape(image_src, quote=True)
+            html_blocks.append(
+                f'<figure class="article-image"><img src="{image_src}" alt="{image_alt}" loading="lazy"></figure>'
+            )
+            continue
+
+        if line.strip().startswith('[Illustration:') or line.strip().startswith('**Planned image filename:**'):
+            continue
+
+        if line.strip().startswith('[Interactive element:'):
+            flush_paragraph()
+            flush_list()
+            flush_blockquote()
+            html_blocks.append(QUALITY_INTERACTIVE)
+            continue
+
         if line.startswith('> '):
             flush_paragraph()
             flush_list()
@@ -234,38 +265,41 @@ def strip_tags(value: str) -> str:
     return re.sub(r'<[^>]+>', '', value)
 
 
-def update_md_from_html() -> None:
-    html_text = HTML_PATH.read_text(encoding='utf-8')
+def update_md_from_html(md_path: Path, html_path: Path) -> None:
+    html_text = html_path.read_text(encoding='utf-8')
     match = re.search(rf'{re.escape(START_MARK)}(.*?){re.escape(END_MARK)}', html_text, re.S)
     if not match:
-        raise RuntimeError(f'Could not find article markers in {HTML_PATH}')
+        raise RuntimeError(f'Could not find article markers in {html_path}')
     body_html = match.group(1)
     md = html_to_md(body_html)
-    MD_PATH.write_text(md, encoding='utf-8')
-    print(f'Updated {MD_PATH} from {HTML_PATH}')
+    md_path.write_text(md, encoding='utf-8')
+    print(f'Updated {md_path} from {html_path}')
 
 
-def update_html_from_md() -> None:
-    md = MD_PATH.read_text(encoding='utf-8')
-    rendered = md_to_html(md)
-    html_text = HTML_PATH.read_text(encoding='utf-8')
+def update_html_from_md(md_path: Path, html_path: Path, asset_prefix: str = '') -> None:
+    md = md_path.read_text(encoding='utf-8')
+    rendered = md_to_html(md, asset_prefix)
+    html_text = html_path.read_text(encoding='utf-8')
     match = re.search(rf'{re.escape(START_MARK)}(.*?){re.escape(END_MARK)}', html_text, re.S)
     if not match:
-        raise RuntimeError(f'Could not find article markers in {HTML_PATH}')
+        raise RuntimeError(f'Could not find article markers in {html_path}')
     updated_html = html_text[:match.start()] + START_MARK + '\n' + rendered + '\n' + END_MARK + html_text[match.end():]
-    HTML_PATH.write_text(updated_html, encoding='utf-8')
-    print(f'Updated {HTML_PATH} from {MD_PATH}')
+    html_path.write_text(updated_html, encoding='utf-8')
+    print(f'Updated {html_path} from {md_path}')
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description='Keep the markdown and HTML article in sync.')
     parser.add_argument('direction', choices=['md-to-html', 'html-to-md', 'sync'], help='Direction of the sync.')
+    parser.add_argument('--markdown', type=Path, default=ROOT / 'content' / 'part-2-what-happens-to-our-data.md')
+    parser.add_argument('--html', type=Path, default=ROOT / 'part-2-what-happens-to-our-data.html')
+    parser.add_argument('--asset-prefix', default='', help='Prefix for relative image paths in generated HTML.')
     args = parser.parse_args()
 
     if args.direction in {'md-to-html', 'sync'}:
-        update_html_from_md()
+        update_html_from_md(args.markdown, args.html, args.asset_prefix)
     if args.direction in {'html-to-md', 'sync'}:
-        update_md_from_html()
+        update_md_from_html(args.markdown, args.html)
 
 
 if __name__ == '__main__':
