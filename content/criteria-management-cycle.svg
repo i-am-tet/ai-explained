@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 500" role="img" aria-labelledby="title desc">
+<title id="title">Quality, cost and latency with continuous management</title><desc id="desc">A triangle of quality, cost and latency with safety and security at its centre. Define, monitor and control form an outer cycle.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#858b72" stroke-width="1.5"/></marker></defs>
+<g font-family="system-ui, -apple-system, sans-serif" text-anchor="middle" fill="#454b3e">
+<path d="M320 135 L175 350 L465 350 Z" fill="#eef0e7" stroke="#78866b" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="320" cy="270" r="59" fill="#dce4d2" stroke="#78866b" stroke-width="1.5"/>
+<g font-size="22" font-weight="600"><text x="320" y="119">Quality</text><text x="175" y="380">Cost</text><text x="465" y="380">Latency</text></g>
+<g font-size="16" font-weight="500"><text x="320" y="264">Safety &amp;</text><text x="320" y="285">Security</text></g>
+<g fill="none" stroke="#858b72" stroke-width="2" marker-end="url(#arrow)"><path d="M375 49 C490 57 559 133 559 229"/><path d="M557 286 C545 410 434 458 374 458"/><path d="M266 458 C35 450 15 75 265 49"/></g>
+<g font-size="19" font-weight="600" fill="#626c55"><text x="320" y="55">Define</text><text x="559" y="264">Monitor</text><text x="320" y="465">Control</text></g>
+</g></svg>
