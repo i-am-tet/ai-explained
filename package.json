@@ -5,7 +5,7 @@
     "sync:md-to-html": "python3 scripts/sync_article.py md-to-html",
     "sync:html-to-md": "python3 scripts/sync_article.py html-to-md",
     "sync": "python3 scripts/sync_article.py sync",
-    "sync:feature-triangle": "python3 scripts/sync_article.py md-to-html --markdown content/feature-triangle.md --html content/feature-triangle.html",
+    "sync:feature-triangle": "python3 scripts/sync_article.py md-to-html --markdown content/feature-triangle.md --html part-3-a-small-step-towards-an-apple-tree.html --asset-prefix ./content",
     "watch:sync": "python3 scripts/watch_sync.py"
   }
 }
